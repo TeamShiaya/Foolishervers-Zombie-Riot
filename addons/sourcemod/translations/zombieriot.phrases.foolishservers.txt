@@ -896,6 +896,12 @@
 		"ko"		"아머 팩"
 	}
 	
+	"Composite Medicinal Cannon"
+	{
+		"en"		"Composite Medicinal Cannon"
+		"ko"		"복합 약물 대포"
+	}
+	
 	//무기 설명
 	"Chaos Infected Launcher desc"
 	{
@@ -1128,8 +1134,8 @@
 	
 	"Survivalist Kit Desc"
 	{
-		"en"		"Two is one, One is none.\n-Provides an fast-reload carbine, high-damage knife"
-		"ko"		"둘은 하나고, 하나는 없는 것과 다름 없다.\n-재장전이 빠른 카빈과 높은 피해를 주는 칼을 보유"
+		"en"		"One gun and one knife. That should be enough to survive.\n-Provides an fast-reload carbine, high-damage knife"
+		"ko"		"총 한 자루와 칼 하나. 살아남기엔 충분할 겁니다.\n-재장전이 빠른 카빈과 높은 피해를 주는 칼을 보유"
 	}
 	"Survivalist Kit Pap 1 Desc"
 	{
@@ -1355,28 +1361,28 @@
 
 	"Fractal Isomer Lance Pap 1"
 	{
-		"en"		"Increased damage, range, and Mana cost. Decreased attack speed.\nNew Ability: Press R to consume 10 Crystals and gain a shield that restores Mana when hit."
-		"ko"		"피해량, 사거리, 마나 소모량 증가, 공격 속도 감소\n새 능력: R키로 수정 10개를 소모해서 피격 시 마나를 충전하는 보호막을 얻을 수 있음."
+		"en"		"-Increased damage, range, and Mana cost. Decreased attack speed.\nNew Ability: Press R to consume 10 Crystals and gain a shield that restores Mana when hit."
+		"ko"		"-피해량, 사거리, 마나 소모량 증가, 공격 속도 감소\n새 능력: R키로 수정 10개를 소모해서 피격 시 마나를 충전하는 보호막을 얻을 수 있음."
 	}
 	"Fractal Isomer Lance Pap 2"
 	{
-		"en"		"Increased damage and Mana cost. Decreased attack speed.\n-Unlock new weapon - Isomer Cannon:\nConsume a large amount of mana and crystals to fire a powerful laser forward."
-		"ko"		"피해량, 마나 소모량 증가, 공격 속도 감소\n-새 무기 - 아이소머 캐논 해금:\n다량의 마나와 수정을 소모하여 전방에 강력한 레이저를 발사"
+		"en"		"-Increased damage and Mana cost. Decreased attack speed.\n-Unlock new weapon - Isomer Cannon:\nConsume a large amount of mana and crystals to fire a powerful laser forward."
+		"ko"		"-피해량, 마나 소모량 증가, 공격 속도 감소\n-새 무기 - 아이소머 캐논 해금:\n다량의 마나와 수정을 소모하여 전방에 강력한 레이저를 발사"
 	}
 	"Fractal Isomer Lance Pap 3"
 	{
-		"en"		"Increased damage, range, and Mana cost"
-		"ko"		"피해량, 사거리, 마나 소모량 증가"
+		"en"		"-Increased damage, range, and Mana cost"
+		"ko"		"-피해량, 사거리, 마나 소모량 증가"
 	}
 	"Fractal Isomer Lance Pap Shared"	// 4, 6, 7
 	{
-		"en"		"Increased damage and Mana cost"
-		"ko"		"피해량, 마나 소모량 증가"
+		"en"		"-Increased damage and Mana cost"
+		"ko"		"-피해량, 마나 소모량 증가"
 	}
 	"Fractal Isomer Lance Pap 5"
 	{
-		"en"		"Increased damage, range, attack speed, and Mana cost"
-		"ko"		"피해량, 사거리, 공격 속도, 마나 소모량 증가"
+		"en"		"-Increased damage, range, attack speed, and Mana cost"
+		"ko"		"-피해량, 사거리, 공격 속도, 마나 소모량 증가"
 	}
 	
 	"Fractal Isomer Cannon Pap Shared"
@@ -1433,8 +1439,8 @@
 	
 	"Custom Medikit: IFAK Pap 1 Desc"
 	{
-		"en"		"When Used, Stops bleeding and Grants Temporary Immune to Slowness Effects\nReduced Cooldown\nIncreased Healing and Overhealing"
-		"ko"		"사용시, 출혈을 막고, 잠시동안 모든 둔화 효과에 면역이 됩니다\n쿨다운 소폭 감소\n치료량및 과치료량 증가"
+		"en"		"When Used, Stops bleeding and Grants Temporary Immune to Slowness Effects\nReduces the duration of the Burn.\nReduced Cooldown\nIncreased Healing and Overhealing"
+		"ko"		"사용시, 출혈을 막고, 잠시동안 모든 둔화 효과에 면역이 됩니다\n치료 대상의 화상 지속시간을 감소시켜줍니다.\n쿨다운 소폭 감소\n치료량및 과치료량 증가"
 	}
 	"Custom Medikit: Stim Packs Pap 1 Desc"
 	{
@@ -1449,8 +1455,8 @@
 	
 	"Custom Medikit: Mana Injector Pap 1 Desc"
 	{
-		"en"		"Transfers a portion of your mana to the target being healed.\nIncrease Max Mana \nIncrease Cooldown and Healing\nM2 Disactivate"
-		"ko"		"자신의 마나 일부를 치료 대상에게 넘겨줍니다.\n최대 마나량 증가\n쿨다운 및 치료량 증가\nM2 비활성화"
+		"en"		"Transfers a portion of your mana to the target being healed.\nIncrease Max Mana \nIncrease Cooldown and Healing\nM2: Causes the enemy to Mana Overflow"
+		"ko"		"자신의 마나 일부를 치료 대상에게 넘겨줍니다.\n최대 마나량 증가\n쿨다운 및 치료량 증가\nM2: 적에게 마나 오버플로우 을 유발합니다"
 	}
 	"Custom Medikit: Mana Injector Pap 2 Desc"
 	{
@@ -1468,6 +1474,12 @@
 	{
 		"en"		"Reduced Cooldown\nIncreased Healing and Overhealing"
 		"ko"		"쿨다운 감소\n치료량및 과치료량 증가"
+	}
+	
+	"Composite Medicinal Cannon Desc"
+	{
+		"en"		"WIP"
+		"ko"		"WIP"
 	}
 	
 	//추가 장비 이름
