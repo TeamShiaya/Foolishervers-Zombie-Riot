@@ -215,8 +215,7 @@ methodmap VestaArtillerist < CClotBody
 			{
 				if(IsClientInGame(client_check) && !IsFakeClient(client_check))
 				{
-					SetGlobalTransTarget(client_check);
-					ShowGameText(client_check, "voice_player", 1, "%t", "Vestan_Roving_Artillerists");
+					ShowGameText(client_check, "voice_player", 1, "%s", "Roving Artillerists!");
 				}
 			}
 		}
