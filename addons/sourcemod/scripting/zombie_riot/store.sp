@@ -166,7 +166,9 @@ enum struct ItemInfo
 	Function FuncOnUnequipOrSell;
 	int PackBranches;
 	int PackSkip;
-
+	
+	Function FuncOnReset;
+	
 	void Self(ItemInfo info)
 	{
 		info = this;
@@ -534,7 +536,11 @@ enum struct ItemInfo
 		Format(buffer, sizeof(buffer), "%sfunc_onunequip", prefix);
 		kv.GetString(buffer, buffer, sizeof(buffer));
 		this.FuncOnUnequipOrSell = GetFunctionByName(null, buffer);
-
+		
+		Format(buffer, sizeof(buffer), "%sfunc_onreset", prefix);
+		kv.GetString(buffer, buffer, sizeof(buffer));
+		this.FuncOnReset = GetFunctionByName(null, buffer);
+		
 		/*Format(buffer, sizeof(buffer), "%stier", prefix);
 		this.Tier = kv.GetNum(buffer, -1);
 		
@@ -1189,6 +1195,7 @@ void Store_ConfigSetup()
 	
 	char buffer[PLATFORM_MAX_PATH];
 	BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "weapons");
+	StringMap sectionCaseMap = Configs_BuildSectionCaseMap(buffer);
 	KeyValues kv = new KeyValues("Weapons");
 	kv.SetEscapeSequences(true);
 	kv.ImportFromFile(buffer);
@@ -1210,10 +1217,11 @@ void Store_ConfigSetup()
 	kv.GotoFirstSubKey();
 	do
 	{
-		ConfigSetup(-1, kv, 0, false, false, whitelist, whitecount, blacklist, blackcount);
+		ConfigSetup(-1, kv, 0, false, false, whitelist, whitecount, blacklist, blackcount, sectionCaseMap);
 	} while(kv.GotoNextKey());
 
 	delete kv;
+	delete sectionCaseMap;
 
 	BuildPath(Path_SM, buffer, sizeof(buffer), CONFIG_CFG, "weapons_usagelog");
 	StoreBalanceLog = new KeyValues("UsageLog");
@@ -1238,7 +1246,7 @@ static Action AutoSaveTime(Handle timer, int client)
 	return Plugin_Continue;
 }
 
-static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, bool rogueSell, const char[][] whitelist, int whitecount, const char[][] blacklist, int blackcount)
+static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, bool rogueSell, const char[][] whitelist, int whitecount, const char[][] blacklist, int blackcount, StringMap sectionCaseMap = null)
 {
 	int cost = hiddenType == 2 ? 0 : kv.GetNum("cost", -1);
 	bool isItem = cost >= 0;
@@ -1308,6 +1316,7 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 	item.GiftId = item.Name[0] ? Items_NameToId(item.Name) : -1;
 	kv.GetSectionName(item.Name, sizeof(item.Name));
 	item.Name[0] = CharToUpper(item.Name[0]);
+	Configs_RestoreSectionCase(sectionCaseMap, item.Name, sizeof(item.Name));
 	
 	// VSript Table
 	kv.SetNum("parent", item.Section);
@@ -1363,7 +1372,7 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 				
 				do
 				{
-					ConfigSetup(sec, kv, 2, item.NoKit, item.RogueAlwaysSell, whitelist, 0, blacklist, 0);
+					ConfigSetup(sec, kv, 2, item.NoKit, item.RogueAlwaysSell, whitelist, 0, blacklist, 0, sectionCaseMap);
 				}
 				while(kv.GotoNextKey());
 				kv.GoBack();
@@ -1393,7 +1402,7 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 		
 		do
 		{
-			ConfigSetup(sec, kv, item.Hidden ? 1 : 0, item.NoKit, item.RogueAlwaysSell, whitelist, whitecount, blacklist, blackcount);
+			ConfigSetup(sec, kv, item.Hidden ? 1 : 0, item.NoKit, item.RogueAlwaysSell, whitelist, whitecount, blacklist, blackcount, sectionCaseMap);
 		}
 		while(kv.GotoNextKey());
 		kv.GoBack();
@@ -1822,14 +1831,25 @@ void Store_Reset()
 		item.NPCSeller = false;
 		item.NPCSeller_WaveStart = 0;
 		item.NPCSeller_Discount = 1.0;
+		
+		ItemInfo info;
+		
 		for(int c; c<MAXPLAYERS; c++)
 		{
-			ItemInfo info;
-			if(item.GetItemInfo(0, info) && info.FuncOnUnequipOrSell != INVALID_FUNCTION)
+			if(c > 0 && c <= MaxClients && IsClientInGame(c))
 			{
-				Call_StartFunction(null, info.FuncOnUnequipOrSell);
-				Call_PushCell(c);
-				Call_Finish();
+				// Purchased item cleanup
+				if(item.Owned[c] > 0)
+				{
+					int level = item.ParentKit ? 0 : item.Owned[c] - 1;
+
+					if(item.GetItemInfo(level, info) && info.FuncOnUnequipOrSell != INVALID_FUNCTION)
+					{
+						Call_StartFunction(null, info.FuncOnUnequipOrSell);
+						Call_PushCell(c);
+						Call_Finish();
+					}
+				}
 			}
 			
 			item.Owned[c] = 0;
@@ -1843,7 +1863,15 @@ void Store_Reset()
 			item.CurrentClipSaved[c] = 0;
 			item.m_flNextPrimaryAttack[c] = 0.0;
 		}
+		
 		StoreItems.SetArray(i, item);
+		
+		// Always execute reset callback
+		if(item.GetItemInfo(0, info) && info.FuncOnReset != INVALID_FUNCTION)
+		{
+			Call_StartFunction(null, info.FuncOnReset);
+			Call_Finish();
+		}
 	}
 	for(int c; c<MAXPLAYERS; c++)
 	{
@@ -5930,6 +5958,7 @@ void Store_ApplyAttribs(int client)
 	Waves_ApplyAttribs(client, map);
 	FullMoonDoubleHp(client, map);
 	NecroStaffHp(client, map);
+	Kit_Fractal_Isomer_Store_ApplyAttrib(client, map);
 
 	StringMapSnapshot snapshot = map.Snapshot();
 //	entity = client;
@@ -8020,13 +8049,16 @@ void TryAndSellOrUnequipItem(int index, Item item, int client, bool ForceUneqip,
 			GetEntityClassname(active_weapon, buffer, sizeof(buffer));
 			if(IgnoreRestriction || (GetEntPropFloat(active_weapon, Prop_Send, "m_flNextPrimaryAttack") < GetGameTime() || GetEntPropFloat(active_weapon, Prop_Send, "m_flNextPrimaryAttack") >= FAR_FUTURE) && TF2_GetClassnameSlot(buffer, active_weapon) != TFWeaponSlot_PDA)
 			{
-				
+				// Disabled. because Store_Unequip already call this function..
+				/*
 				if(info.FuncOnUnequipOrSell != INVALID_FUNCTION)
 				{
 					Call_StartFunction(null, info.FuncOnUnequipOrSell);
 					Call_PushCell(client);
 					Call_Finish();
 				}
+				*/
+				
 				Store_Unequip(client, index);
 				Store_RemoveFromClientAutoPapList(client, index);
 				
@@ -8397,7 +8429,19 @@ public int Store_MenuItemDescription(Menu menu, MenuAction action, int client, i
 
 int Store_GetItemIndexByName(const char[] name)
 {
-	return StoreItems.FindString(name, Item::Name);
+	int index = StoreItems.FindString(name, Item::Name);
+	if (index != -1)
+		return index;
+	
+	int length = StoreItems.Length;
+	for (int i = 0; i < length; i++)
+	{
+		Item item;
+		StoreItems.GetArray(i, item);
+		if (StrEqual(item.Name, name, false))
+			return i;
+	}
+	return -1;
 }
 
 void Store_GetItemByIndex(int index, Item item)
@@ -8409,7 +8453,10 @@ void Store_GetTranslatedItemNameByIndex(int client, int index, char[] buffer, in
 {
 	Item item;
 	StoreItems.GetArray(index, item);
-	FormatEx(buffer, maxlen, "%T", item.Name, client);
+	if (TranslationPhraseExists(item.Name))
+		FormatEx(buffer, maxlen, "%T", item.Name, client);
+	else
+		strcopy(buffer, maxlen, item.Name);
 }
 
 void Store_SellAutoBoughtItems(int client)

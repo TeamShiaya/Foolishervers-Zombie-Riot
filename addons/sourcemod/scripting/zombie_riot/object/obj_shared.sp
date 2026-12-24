@@ -1107,6 +1107,7 @@ int Object_MaxSupportBuildings(int client, bool ingore_glass = false)
 	maxAllowed += Blacksmith_Additional_SupportBuildings(client); 
 	maxAllowed += Merchant_Additional_SupportBuildings(client); 
 	maxAllowed += Gunsaw_Additional_SupportBuildings(client);
+	maxAllowed += KitSurvivalist_SupportBuildings(client);
 	if(CvarInfiniteCash.BoolValue)
 	{
 		maxAllowed += 999;
@@ -1662,7 +1663,7 @@ public void ObjectGeneric_ClotTakeDamage_Post(int victim, int attacker, int infl
 	float Damageafter = damage;
 	//only red buildings get 90% dmg res, this is done so its more easy to read the numbers on the buildings.
 	if(IsPlayerSideBuilding(victim, BuildingOwner))
-		Damageafter *= 0.1;
+		Damageafter *= 0.2;
 	int dmg = FloatToInt_DamageValue_ObjBuilding(victim, Damageafter);
 	int health = GetEntProp(victim, Prop_Data, "m_iHealth");
 	health -= dmg;
@@ -1777,4 +1778,38 @@ bool IsPlayerSideBuilding(int building, int owner)
 		return true;
 
 	return false;
+}
+
+
+void ObjShared_KitEquipDestroyUnique(int owner)
+{
+	int entity = -1;
+	while((entity=FindEntityByClassname(entity, "obj_building")) != -1)
+	{
+		int BuildingOwner = GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity");
+		if(BuildingOwner == owner)
+		{
+			if(FuncCanBuild[entity] == ObjectGeneric_CanBuildSentry ||
+			FuncCanBuild[entity] == ObjectGeneric_CanBuildBomb)
+			{
+				DestroyBuildingDo(entity);
+			}
+		}
+	}
+}
+
+
+//if its false, then no metal there
+bool ObjShared_BuildingCostUsage(int building, int metalcost)
+{
+	int BuildingOwner = GetEntPropEnt(building, Prop_Send, "m_hOwnerEntity");
+	if(!IsValidClient(BuildingOwner))
+		return true;
+	ReduceMetalCost(BuildingOwner, metalcost);
+
+	if(GetAmmo(BuildingOwner, Ammo_Metal) < metalcost)
+		return false;
+	SetAmmo(BuildingOwner, Ammo_Metal, GetAmmo(BuildingOwner, Ammo_Metal) - metalcost);
+
+	return true;
 }

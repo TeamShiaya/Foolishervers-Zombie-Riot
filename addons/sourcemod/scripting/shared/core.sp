@@ -512,6 +512,7 @@ bool b_IsGiant[MAXENTITIES];
 bool b_Pathing[MAXENTITIES];
 bool b_Jumping[MAXENTITIES];
 bool b_AllowBackWalking[MAXENTITIES];
+bool b_DisableLedgeSnap[MAXENTITIES];
 float fl_JumpStartTime[MAXENTITIES];
 float fl_JumpStartTimeInternal[MAXENTITIES];
 float fl_JumpCooldown[MAXENTITIES];
@@ -703,6 +704,9 @@ bool b_DamageNumbers[MAXPLAYERS];
 
 int OriginalWeapon_AmmoType[MAXENTITIES];
 
+bool g_bPanicQueued;
+bool g_bInEdictPanic;
+
 /*
 	Above Are Variables/Defines That Are Shared
 
@@ -820,7 +824,7 @@ public void OnPluginStart()
 	100,
 	1,
 	1,
-	1,
+	600, //counts as metal too
 	1};
 #endif
 	
@@ -2324,6 +2328,9 @@ public void Update_Ammo(DataPack pack)
 		{
 			CurrentAmmo[client][i] = GetAmmo(client, i);
 		}
+		//save ammo
+		CurrentAmmo[client][3] = GetAmmo(client, 26);
+		SetAmmo(client, 3, CurrentAmmo[client][3]);
 	}
 	else
 	{
@@ -2616,7 +2623,11 @@ public void OnEntityCreated(int entity, const char[] classname)
 			//so each strike is closer to the limit.
 			if(CurrentEntities >= ((MAXENTITIES - 28) + (CurrentEdictStrikes * 4)))
 			{
-				EntityClearPanicButton();
+				if(!g_bPanicQueued)
+				{
+					g_bPanicQueued = true;
+					RequestFrame(Frame_EntityClearPanicButton);
+				}
 			}
 		}
 	}
@@ -2743,6 +2754,9 @@ public void OnEntityCreated(int entity, const char[] classname)
 		EntityFuncReload4[entity] = INVALID_FUNCTION;
 		EntityFuncOnKill[entity] = INVALID_FUNCTION;
 		EntityFuncAttackInstant[entity] = INVALID_FUNCTION;
+		EntityCustomTraceMelee[entity] = INVALID_FUNCTION;
+		EntityMeleeDamageCalc[entity] = INVALID_FUNCTION;
+		
 		b_Is_Player_Projectile_Through_Npc[entity] = false;
 		b_IgnorePlayerCollisionNPC[entity] = false;
 		b_IgnoreAllCollisionNPC[entity] = false;
@@ -4010,6 +4024,9 @@ void FullyReviveClient(int target, int client, int extralogic = 0, bool teleport
 		GiveArmorViaPercentage(target, 0.1, 1.0, false);
 		IncreaseEntityDamageTakenBy(target, 0.85, 5.0);
 	}
+	
+	KitSurvivalist_ReviveAlly(client, target);
+	
 	CreateTimer(0.25, ReviveDisplayMessageDelay, EntIndexToEntRef(target), TIMER_FLAG_NO_MAPCHANGE);
 	CheckLastMannStanding(0);
 }
@@ -4226,11 +4243,25 @@ void TakeDamage_DisableMVM()
 */
 }
 
-
+void Frame_EntityClearPanicButton()
+{
+    g_bPanicQueued = false;
+    EntityClearPanicButton();
+}
 
 stock void EntityClearPanicButton()
 {
-	switch(CurrentEdictStrikes)
+	if(g_bInEdictPanic)
+        return;
+	
+    g_bInEdictPanic = true;
+	
+	int strike = CurrentEdictStrikes;          // 이번 호출의 스트라이크 고정
+    CurrentEdictStrikes = strike + 1;
+    if(CurrentEdictStrikes > 2)
+        CurrentEdictStrikes = 2;
+	
+	switch(strike)
 	{
 		case 0:
 		{
@@ -4252,7 +4283,7 @@ stock void EntityClearPanicButton()
 		}
 	}
 	int entity = -1;
-	if(CurrentEdictStrikes >= 1)
+	if(strike >= 1)
 	{
 		while((entity=FindEntityByClassname(entity, "zr_projectile_base")) != -1)
 		{
@@ -4270,7 +4301,7 @@ stock void EntityClearPanicButton()
 			}
 		}
 	}
-	if(CurrentEdictStrikes >= 2)
+	if(strike >= 2)
 	{
 		entity = -1;
 		while((entity=FindEntityByClassname(entity, "zr_base_npc")) != -1)
@@ -4291,7 +4322,7 @@ stock void EntityClearPanicButton()
 			}
 		}
 	}
-	if(CurrentEdictStrikes >= 1)
+	if(strike >= 1)
 	{
 		for(int client=1; client<=MaxClients; client++)
 		{
@@ -4326,8 +4357,6 @@ stock void EntityClearPanicButton()
 		TF2_RemoveWearable(client, entity);
 	}
 	
-	CurrentEdictStrikes++;
-	if(CurrentEdictStrikes >= 2)
-		CurrentEdictStrikes = 2;
+	g_bInEdictPanic = false;
 }
 

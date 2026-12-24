@@ -97,7 +97,7 @@ stock bool Weapon_AddonsStartCustomSoundForLastMan(int client, int WhatSoundPlay
 					SetMusicTimer(client, GetTime() + 320);
 				}
 				default:{
-					EmitCustomToClient(client, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.8);
+					EmitCustomToClient(client, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3",client, SNDCHAN_STATIC, SNDLEVEL_NONE, _, 1.6);
 					SetMusicTimer(client, GetTime() + 189);
 				}
 			}
@@ -125,7 +125,7 @@ stock void Weapon_AddonsStopCustomSoundForLastMan(int client, int WhatSoundPlay)
 		//case 12:StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/combinehell/escalationP2.mp3", 2.0);
 		case 17:
 		{
-			StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3", 2.0);
+			StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/medieval_raid/kazimierz_boss.mp3", 1.6);
 			StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/altwaves_and_blitzkrieg/music/wave60_2.mp3", 2.0);
 			StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/iberia/wave_30.mp3", 2.0);
 			StopCustomSound(client, SNDCHAN_STATIC, "#zombiesurvival/xeno_raid/xeno_shared_bossmusic.mp3", 2.0);
@@ -155,6 +155,7 @@ void Weapon_AddonsCustom_WaveEnd()
 {
 	/*웨이브 끝나면 트리거됨*/
 	MajorSteam_Launcher_WaveEnd();
+	KitSurvivalist_WaveEnd();
 }
 
 void Weapon_AddonsCustom_OnKill(int attacker)

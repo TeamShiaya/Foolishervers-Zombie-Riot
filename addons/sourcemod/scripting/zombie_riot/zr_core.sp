@@ -24,7 +24,7 @@ public const int AmmoData[][] =
 	{ 0, 0 },			//N/A
 	{ 0, 0 },			//Primary
 	{ 0, 4222 },		//Secondary
-	{ 10, 50 },			//Metal
+	{ 10, 60 },			//Metal
 	{ 0, 0 },			//Ball
 	{ 0, 0 },			//Food
 	{ 0, 0 },			//Jar
@@ -343,7 +343,8 @@ enum
 	WEAPON_BURNINGTHUMB = 166,
 	WEAPON_RED_MIST = 167,
 	WEAPON_GUNSAW = 168,
-	WEAPON_OPERAMUTE = 169
+	WEAPON_OPERAMUTE = 169,
+	WEAPON_NAILGUN_TRAP = 170
 }
 
 enum
@@ -364,7 +365,8 @@ enum
 	WEAPON_KIT_FRACTAL_ISOMER_LANCE = 1013,
 	WEAPON_KIT_FRACTAL_ISOMER_CANNON = 1014,
 	WEAPON_Medikit = 1015,
-	WEAPON_DMR = 1016
+	WEAPON_DMR = 1016,
+	WEAPON_PLASMA_STAFF = 1017,
 };
 
 enum
@@ -784,6 +786,8 @@ char s_MissionClient[64]; // Who hired us for the current job
 #include "custom/addons/weapon_medikit.sp"
 #include "custom/addons/weapon_medicinal_cannon.sp"
 #include "custom/addons/weapon_double_barrel.sp"
+#include "custom/addons/weapon_toolgun.sp"
+#include "custom/addons/weapon_wand_plasma.sp"
 #include "custom/kit_soldine.sp"
 #include "custom/weapon_kritzkrieg.sp"
 #include "custom/wand/weapon_bubble_wand.sp"
@@ -3738,7 +3742,8 @@ void ForcePlayerWin(bool fakeout = false)
 		
 		delete playerList;
 		delete RogueitemNames;
-
+		Custom_Inventory_Challenge_Reset();
+		
 		MusicString1.Clear();
 		MusicString2.Clear();
 		MusicSetup1.Clear();
@@ -3788,6 +3793,7 @@ void ForcePlayerLoss(bool WasRaid = true)
 	Music_RoundEnd(entity);
 	RaidBossActive = INVALID_ENT_REFERENCE;
 	Native_ZR_OnWinTeam(TFTeam_Blue);
+	Custom_Inventory_Challenge_Reset();
 	
 	MusicString1.Clear();
 	MusicString2.Clear();

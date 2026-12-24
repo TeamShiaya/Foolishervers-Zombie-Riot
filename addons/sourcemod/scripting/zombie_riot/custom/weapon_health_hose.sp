@@ -237,10 +237,10 @@ static void Weapon_Hose_Shoot(int client, int weapon, float speed, float baseHea
 			Laser.Radius = 3.8;
 			Laser.Damage = 0.0;
 			Laser.damagetype = DMG_PLASMA;
-			StartPlayerOnlyLagComp(client, true);
+			// StartPlayerOnlyLagComp(client, true);
 			Laser.DoForwardTrace_Basic();
 			Laser.Detect_Targets(PlayerLaserDoHoming, RayCastTraceAllys);
-			EndPlayerOnlyLagComp(client);
+			// EndPlayerOnlyLagComp(client);
 		//	}
 		//	else
 		//	{
@@ -560,11 +560,13 @@ public void Weapon_Syringe_Gun_Fire_M1(int client, int weapon, bool crit, int sl
 		Laser.client = client;
 		Laser.weapon = weapon;
 		Laser.max_targets = 2;
-		Laser.Radius = 5.0;
+		Laser.Radius = 10.0;
 		Laser.Damage = 1.0;
 		Laser.damagetype = DMG_PLASMA;
+		StartPlayerOnlyLagComp(client, true);
 		Laser.DoForwardTrace_Basic();
 		Laser.Detect_Targets(PlayerLaserDoHealCombined, RayCastTraceAllys);
+		EndPlayerOnlyLagComp(client);
 		if(Laser.trace_hit_enemy)
 		{
 			ClientCommand(client, "playgamesound items/smallmedkit1.wav");
